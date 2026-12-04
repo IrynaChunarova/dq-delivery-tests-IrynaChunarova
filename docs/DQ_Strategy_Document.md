@@ -1,6 +1,6 @@
 # DQ Strategy Document — DQ_Delivery
 
-**Author:** [your name]
+**Author:** Iryna Chunarova
 **Project:** DQ_Delivery
 **Last updated:** [date]
 **Status:** Draft — In Progress
@@ -17,7 +17,16 @@
 
 *What is DQ_Delivery and what business problem does the data platform solve? Who uses the Operations Dashboard and what decisions does it support?*
 
-[Your answer]
+DQ_Delivery is a project that collects operational data and displays it on the RutaRápida company dashboard, ensuring that the data is up to date, complete, clean and continuous.
+
+The company operates in five regions of Spain and is actively growing, but without clear visibility into regional performance, it is hard to understand why a strategy that works well in one region may fail in another. DQ_Delivery addresses this by collecting data from various sources and turning it into visual dashboards that help assess:
+
+- whether orders are growing over time and how often customers return;
+- why orders are cancelled or lost (including never being assigned to an overloaded courier) and how this affects profit;
+- whether there are day-of-week patterns in successful and cancelled orders;
+- how effective advertising, logistics and couriers are (delivery speed and keeping goods intact).
+
+The dashboard is used by stakeholders. These insights support better courier planning by region and day of the week and help increase potential profit by identifying problem areas and growth opportunities.
 
 ### 1.2 Data Sources in Scope
 
@@ -32,15 +41,49 @@
 ### 1.3 Project Team & DQE Responsibilities
 
 *Who would realistically be on a team running this kind of pipeline (even if some roles are hypothetical for this training project)? What is the DQE specifically responsible for here — and what is explicitly NOT the DQE's job?*
+Team supporting the project should consist of the following roles:
+ - Data Owner
+ - Data Engineer
+ - Analytics Engineer
+ - DQE (Data Quality Engineer)
 
-[Your answer]
+Data Quality Engineer (DQE)
+Responsible for:
+ - writing and executing the test cases required to meet the acceptance criteria;
+ - raising issues in a timely manner for prioritization;
+ - defining the quarantine policy.
+
+Not responsible for:
+ - defining the business rules that govern the dashboards; the DQE is only responsible for flagging metric definition mismatches to the Data Owner;
+ - fixing data pipelines.
 
 ### 1.4 Definition of "Done"
 
 *What does "this project's data quality work is done" mean? Be specific — not "all bugs fixed," but a real, testable definition for a DQE engagement.*
 
-[Your answer]
+Definition of Done: Data Quality Engagement
 
+The work is done when every metric below can be independently reproduced within its tolerance.
+
+'Delivery'
+ - Order counts (total, delivered, cancelled): match an independent count excluding quarantined records, with no cancellations lost when data is joined (0% variance).
+ - On-time delivery rate: share of delivered orders arriving by the promised date, where both dates are present (≤ 2 pp vs independent count; ≤ 0.5 pp between dashboard and curated layer).
+ - Average delivery time: calendar days from order creation to actual delivery (≤ 0.01 days).
+ - Daily order volume: daily values sum to the total, with unique and ordered dates (0 variance).
+ - Orders by customer region: regions sum to the total, and a missing region shows as "Unknown" (0 variance).
+'Revenue'
+ - Total revenue: reconciles with the payment system by creation date (≤ 0.5% vs source sum; ≤ 1% vs completed payments export).
+ - Revenue change: matches the manual percentage change (≤ 0.1 pp).
+ - Average order value: matches a manual calculation from the same components (≤ 1 EUR).
+ - Revenue lost to cancellations: reconciles payments with orders (≤ 1%).
+ - Refund rate: completed refunds vs completed payments, matching finance reconciliation (≤ 0.5 pp).
+ - Weekly and monthly trend: buckets roll up to total revenue within the revenue tolerance, and previous values match the prior calendar period.
+'Resources'
+ - Active couriers: distinct active couriers with orders in the period (0 variance).
+ - Average orders per courier: total orders divided by active couriers (≤ 0.01), with weekly changes explained by volume.
+ - Unassigned orders: share of orders with no courier (≤ 0.1 pp).
+ - Orders by courier region: the sum doesn't exceed total orders, and the top region matches an independent query (± 1 rank position).
+ - Peak day of week: the label is correct for current and previous periods (exact match); illustrative bar heights are excluded.
 ---
 
 ## 2. Acronyms & Definitions

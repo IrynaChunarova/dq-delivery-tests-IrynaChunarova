@@ -2,7 +2,7 @@
 
 **Author:** Iryna Chunarova
 **Project:** DQ_Delivery
-**Last updated:** [date]
+**Last updated:** 28.12.2026
 **Status:** Draft — In Progress
 
 > This document is built incrementally throughout Course 1. Each module adds to a specific section.
@@ -17,16 +17,20 @@
 
 *What is DQ_Delivery and what business problem does the data platform solve? Who uses the Operations Dashboard and what decisions does it support?*
 
-DQ_Delivery is a project that collects operational data and displays it on the RutaRápida company dashboard, ensuring that the data is up to date, complete, clean and continuous.
+DQ_Delivery is a project that collects RutaRápida's operational data and displays it on the company dashboard, ensuring that the data is up to date, complete, clean and continuous.
 
-The company operates in five regions of Spain and is actively growing, but without clear visibility into regional performance, it is hard to understand why a strategy that works well in one region may fail in another. DQ_Delivery addresses this by collecting data from various sources and turning it into visual dashboards that help assess:
+RutaRápida operates in five regions of Spain and is growing actively. As order volume and regional coverage grew, leadership could no longer rely on ad-hoc spreadsheets and system-by-system checks to understand how the business performs. A strategy that works well in one region may fail in another, so without a single trusted view it is hard to see where problems and growth opportunities are. The platform solves this with a dashboard of three sections:
 
-- whether orders are growing over time and how often customers return;
-- why orders are cancelled or lost (including never being assigned to an overloaded courier) and how this affects profit;
-- whether there are day-of-week patterns in successful and cancelled orders;
-- how effective advertising, logistics and couriers are (delivery speed and keeping goods intact).
+- Delivery. Shows how many orders the company receives, how many are delivered and how many are cancelled, how many arrive on time, how long delivery takes on average, how busy operations are and how orders are spread across regions. This shows whether service quality is good and where delivery problems are concentrated.
+- Revenue. Shows total revenue and how it changes, the average value of an order, money lost to cancelled orders, the share of refunds and the weekly and monthly revenue trend. This shows how much revenue the company actually keeps after cancellations and refunds.
+- Resource. Shows how many couriers are active, how many orders each courier handles on average, the share of orders with no courier assigned, the number of orders per courier in each region and the workload on each day of the week. This shows whether courier teams are balanced across regions and demand peaks.
 
-The dashboard is used by stakeholders. These insights support better courier planning by region and day of the week and help increase potential profit by identifying problem areas and growth opportunities.
+The dashboard is used mainly by two leadership roles:
+
+- Operations Lead is responsible for the courier network, delivery SLAs and regional demand. They are the main user of the Delivery and Resource sections.
+- Finance Lead is responsible for revenue recognition, refunds and the economics of cancelled orders. They are the main user of the Revenue section.
+
+Together, these insights help the company plan courier capacity by region and day of the week, and increase potential profit by identifying problem areas and growth opportunities.
 
 ### 1.2 Data Sources in Scope
 
@@ -46,16 +50,20 @@ Team supporting the project should consist of the following roles:
  - Data Engineer
  - Analytics Engineer
  - DQE (Data Quality Engineer)
+ - Operations Lead
+ - Finance Lead
 
 Data Quality Engineer (DQE)
 Responsible for:
  - writing and executing the test cases required to meet the acceptance criteria;
  - raising issues in a timely manner for prioritization;
- - defining the quarantine policy.
+ - maintaining the quarantine policy.
 
 Not responsible for:
  - defining the business rules that govern the dashboards; the DQE is only responsible for flagging metric definition mismatches to the Data Owner;
- - fixing data pipelines.
+ - actually defining the quarantine policy
+ - developing and maintaining dashboard UI, API and analytics materialized views
+ - fixing and implementing data pipelines.
 
 ### 1.4 Definition of "Done"
 
@@ -63,27 +71,36 @@ Not responsible for:
 
 Definition of Done: Data Quality Engagement
 
-The work is done when every metric below can be independently reproduced within its tolerance.
+The data quality work is Done when all of the following are true:
 
-'Delivery'
- - Order counts (total, delivered, cancelled): match an independent count excluding quarantined records, with no cancellations lost when data is joined (0% variance).
- - On-time delivery rate: share of delivered orders arriving by the promised date, where both dates are present (≤ 2 pp vs independent count; ≤ 0.5 pp between dashboard and curated layer).
- - Average delivery time: calendar days from order creation to actual delivery (≤ 0.01 days).
- - Daily order volume: daily values sum to the total, with unique and ordered dates (0 variance).
- - Orders by customer region: regions sum to the total, and a missing region shows as "Unknown" (0 variance).
-'Revenue'
- - Total revenue: reconciles with the payment system by creation date (≤ 0.5% vs source sum; ≤ 1% vs completed payments export).
- - Revenue change: matches the manual percentage change (≤ 0.1 pp).
- - Average order value: matches a manual calculation from the same components (≤ 1 EUR).
- - Revenue lost to cancellations: reconciles payments with orders (≤ 1%).
- - Refund rate: completed refunds vs completed payments, matching finance reconciliation (≤ 0.5 pp).
- - Weekly and monthly trend: buckets roll up to total revenue within the revenue tolerance, and previous values match the prior calendar period.
-'Resources'
- - Active couriers: distinct active couriers with orders in the period (0 variance).
- - Average orders per courier: total orders divided by active couriers (≤ 0.01), with weekly changes explained by volume.
- - Unassigned orders: share of orders with no courier (≤ 0.1 pp).
- - Orders by courier region: the sum doesn't exceed total orders, and the top region matches an independent query (± 1 rank position).
- - Peak day of week: the label is correct for current and previous periods (exact match); illustrative bar heights are excluded.
+Delivery Performance
+
+- The DQE has run the test cases for all Delivery metrics, charts and region filters, and every discrepancy is either resolved or recorded as a known bug.
+- The on-time delivery rate recalculated from the order status event log broadly agrees with the dashboard.
+- The number of cancelled orders matches the order management system, with no silent losses caused by failed table joins.
+- Every indicator shows a comparison with the previous period (or an explicit empty value if there was no previous period).
+- The Analytics Engineer has confirmed that the calculation logic matches what the tests verified.
+- The Operations Lead has signed off that the section can be used for staffing and SLA decisions.
+
+Resource Load
+
+- The DQE has run the test cases for all Resource metrics, charts and region filters, and every discrepancy is either resolved or recorded as a known bug.
+- The share of unassigned orders matches a direct count of orders without a courier.
+- The average number of orders per courier does not jump from week to week without an explanation in order volume.
+- The region with the highest courier workload matches the result of an independent query.
+- The Analytics Engineer has confirmed that the calculation logic matches what the tests verified.
+- The Operations Lead has signed off that the section can be used to rebalance couriers.
+
+Revenue
+
+- The DQE has run the test cases for all Revenue metrics, charts and the region filter behaviour, and every discrepancy is either resolved or recorded as a known bug.
+- Total revenue matches the completed payments export from the payment system for the same dates.
+- The refund rate matches the finance team's own reconciliation.
+- Duplicate payments in the source are either removed or openly documented, so revenue is never silently counted twice.
+- The previous period in the weekly and monthly revenue trend matches the totals of the actual preceding calendar period, not a simple date shift.
+- The Analytics Engineer has confirmed that the calculation logic matches what the tests verified.
+- The Finance Lead has signed off that the section can be used for management reporting.
+
 ---
 
 ## 2. Acronyms & Definitions

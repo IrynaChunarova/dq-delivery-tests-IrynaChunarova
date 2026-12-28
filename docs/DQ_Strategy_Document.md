@@ -1,8 +1,8 @@
 # DQ Strategy Document — DQ_Delivery
 
-**Author:** [your name]
+**Author:** Iryna Chunarova
 **Project:** DQ_Delivery
-**Last updated:** [date]
+**Last updated:** 28.12.2026
 **Status:** Draft — In Progress
 
 > This document is built incrementally throughout Course 1. Each module adds to a specific section.
@@ -17,7 +17,20 @@
 
 *What is DQ_Delivery and what business problem does the data platform solve? Who uses the Operations Dashboard and what decisions does it support?*
 
-[Your answer]
+DQ_Delivery is a project that collects RutaRápida's operational data and displays it on the company dashboard, ensuring that the data is up to date, complete, clean and continuous.
+
+RutaRápida operates in five regions of Spain and is growing actively. As order volume and regional coverage grew, leadership could no longer rely on ad-hoc spreadsheets and system-by-system checks to understand how the business performs. A strategy that works well in one region may fail in another, so without a single trusted view it is hard to see where problems and growth opportunities are. The platform solves this with a dashboard of three sections:
+
+- Delivery. Shows how many orders the company receives, how many are delivered and how many are cancelled, how many arrive on time, how long delivery takes on average, how busy operations are and how orders are spread across regions. This shows whether service quality is good and where delivery problems are concentrated.
+- Revenue. Shows total revenue and how it changes, the average value of an order, money lost to cancelled orders, the share of refunds and the weekly and monthly revenue trend. This shows how much revenue the company actually keeps after cancellations and refunds.
+- Resource. Shows how many couriers are active, how many orders each courier handles on average, the share of orders with no courier assigned, the number of orders per courier in each region and the workload on each day of the week. This shows whether courier teams are balanced across regions and demand peaks.
+
+The dashboard is used mainly by two leadership roles:
+
+- Operations Lead is responsible for the courier network, delivery SLAs and regional demand. They are the main user of the Delivery and Resource sections.
+- Finance Lead is responsible for revenue recognition, refunds and the economics of cancelled orders. They are the main user of the Revenue section.
+
+Together, these insights help the company plan courier capacity by region and day of the week, and increase potential profit by identifying problem areas and growth opportunities.
 
 ### 1.2 Data Sources in Scope
 
@@ -32,14 +45,61 @@
 ### 1.3 Project Team & DQE Responsibilities
 
 *Who would realistically be on a team running this kind of pipeline (even if some roles are hypothetical for this training project)? What is the DQE specifically responsible for here — and what is explicitly NOT the DQE's job?*
+Team supporting the project should consist of the following roles:
+ - Data Owner
+ - Data Engineer
+ - Analytics Engineer
+ - DQE (Data Quality Engineer)
+ - Operations Lead
+ - Finance Lead
 
-[Your answer]
+Data Quality Engineer (DQE)
+Responsible for:
+ - writing and executing the test cases required to meet the acceptance criteria;
+ - raising issues in a timely manner for prioritization;
+ - maintaining the quarantine policy.
+
+Not responsible for:
+ - defining the business rules that govern the dashboards; the DQE is only responsible for flagging metric definition mismatches to the Data Owner;
+ - actually defining the quarantine policy
+ - developing and maintaining dashboard UI, API and analytics materialized views
+ - fixing and implementing data pipelines.
 
 ### 1.4 Definition of "Done"
 
 *What does "this project's data quality work is done" mean? Be specific — not "all bugs fixed," but a real, testable definition for a DQE engagement.*
 
-[Your answer]
+Definition of Done: Data Quality Engagement
+
+The data quality work is Done when all of the following are true:
+
+Delivery Performance
+
+- The DQE has run the test cases for all Delivery metrics, charts and region filters, and every discrepancy is either resolved or recorded as a known bug.
+- The on-time delivery rate recalculated from the order status event log broadly agrees with the dashboard.
+- The number of cancelled orders matches the order management system, with no silent losses caused by failed table joins.
+- Every indicator shows a comparison with the previous period (or an explicit empty value if there was no previous period).
+- The Analytics Engineer has confirmed that the calculation logic matches what the tests verified.
+- The Operations Lead has signed off that the section can be used for staffing and SLA decisions.
+
+Resource Load
+
+- The DQE has run the test cases for all Resource metrics, charts and region filters, and every discrepancy is either resolved or recorded as a known bug.
+- The share of unassigned orders matches a direct count of orders without a courier.
+- The average number of orders per courier does not jump from week to week without an explanation in order volume.
+- The region with the highest courier workload matches the result of an independent query.
+- The Analytics Engineer has confirmed that the calculation logic matches what the tests verified.
+- The Operations Lead has signed off that the section can be used to rebalance couriers.
+
+Revenue
+
+- The DQE has run the test cases for all Revenue metrics, charts and the region filter behaviour, and every discrepancy is either resolved or recorded as a known bug.
+- Total revenue matches the completed payments export from the payment system for the same dates.
+- The refund rate matches the finance team's own reconciliation.
+- Duplicate payments in the source are either removed or openly documented, so revenue is never silently counted twice.
+- The previous period in the weekly and monthly revenue trend matches the totals of the actual preceding calendar period, not a simple date shift.
+- The Analytics Engineer has confirmed that the calculation logic matches what the tests verified.
+- The Finance Lead has signed off that the section can be used for management reporting.
 
 ---
 

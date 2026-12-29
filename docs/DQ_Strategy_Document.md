@@ -2,7 +2,7 @@
 
 **Author:** [your name]
 **Project:** DQ_Delivery
-**Last updated:** [date]
+**Last updated:** 30.12.2026
 **Status:** Draft — In Progress
 
 > This document is built incrementally throughout Course 1. Each module adds to a specific section.
@@ -25,9 +25,9 @@
 
 | Source System | Format | Provides |
 |---|---|---|
-| CRM | | |
-| OMS | | |
-| PMS | | |
+| CRM | CSV | Customer and address data |
+| OMS | JSON | Orders, order items, status history, couriers, products and categories |
+| PMS | PARQUET | Payments and refunds |
 
 ### 1.3 Project Team & DQE Responsibilities
 
@@ -51,7 +51,13 @@
 |---|---|
 | DQE | Data Quality Engineer |
 | STM | Source-to-Target Mapping |
-| | |
+| Average Order Value (AOV) | Gross Revenue divided by the number of distinct delivered orders with completed payments|
+| Orphan Record | A record whose referenced parent record is missing |
+| Apparent Orphan | A temporary orphan caused by related files arriving at different times |
+| MoM (Month-over-Month) | The percentage change in a metric compared with the previous month |
+| WoW (Week-over-Week) | The percentage change in a metric compared with the previous week |
+| Daily Order Volume | The number of distinct orders created on a given calendar day, regardless of their current status |
+| Revenue | Total completed payments for delivered orders minus completed refunds for those orders |
 
 ---
 
